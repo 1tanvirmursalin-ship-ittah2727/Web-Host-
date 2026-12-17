@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>{{ site_name }} — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ac:{{ theme_color }};
+  --ac-10:color-mix(in srgb, var(--ac) 10%, transparent);
+  --ac-18:color-mix(in srgb, var(--ac) 18%, transparent);
+  --ac-35:color-mix(in srgb, var(--ac) 35%, transparent);
+  --ac-60:color-mix(in srgb, var(--ac) 60%, transparent);
+  --bg-0:#05060b; --bg-1:#0a0e1a;
+  --glass:rgba(255,255,255,.055); --glass-brd:rgba(255,255,255,.1);
+  --ink:#eef1f7; --ink-dim:#8d94a6; --ink-faint:#4a5068;
+  --red:#ef4444; --blue:#38bdf8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-padding-top:70px}
+body{
+  background:
+    radial-gradient(1100px 760px at 10% -5%, var(--ac-18), transparent 55%),
+    radial-gradient(900px 700px at 100% 110%, color-mix(in srgb,#5b6cff 12%,transparent), transparent 55%),
+    linear-gradient(175deg, var(--bg-0), var(--bg-1) 40%, var(--bg-0));
+  background-attachment:fixed;
+  color:var(--ink);font-family:'Inter',system-ui,sans-serif;min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom,0)
+}
+header{
+  background:rgba(8,10,18,.6);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  border-bottom:1px solid var(--glass-brd);
+  padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0px));
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50
+}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-dot{width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 12px var(--ac);flex-shrink:0}
+.logo-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:.3px;color:var(--ink)}
+.header-stats{display:flex;gap:14px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-faint);font-weight:600}
+.header-stats span{display:flex;align-items:center;gap:5px}
+.header-stats b{color:var(--ink-dim);font-weight:600}
+@media (max-width:640px){.header-stats{display:none}}
+.btn{padding:7px 14px;border-radius:10px;font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;
+  border:1px solid;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn-red{border-color:color-mix(in srgb,var(--red) 45%,transparent);color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.btn-red:hover{background:color-mix(in srgb,var(--red) 16%,transparent)}
+main{padding:22px 18px 100px;max-width:720px;margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.stat-card{background:linear-gradient(155deg,var(--glass),rgba(255,255,255,.015));border:1px solid var(--glass-brd);
+  border-radius:18px;padding:18px;text-align:center;backdrop-filter:blur(18px);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 40%);pointer-events:none}
+.stat-num{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;line-height:1}
+.stat-num.ac{color:var(--ac);text-shadow:0 0 22px var(--ac-35)}
+.stat-num.white{color:var(--ink)}
+.stat-label{font-size:10px;color:var(--ink-faint);letter-spacing:2px;margin-top:5px;font-weight:600;text-transform:uppercase}
+.section-label{font-size:11px;color:var(--ink-faint);letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:12px;padding-left:2px}
+.server-card{background:linear-gradient(155deg,var(--glass),rgba(255,255,255,.012));border:1px solid var(--glass-brd);
+  border-left:3px solid var(--ink-faint);border-radius:16px;padding:16px 18px;margin-bottom:12px;transition:all .25s;
+  backdrop-filter:blur(18px);position:relative}
+.server-card.running{border-left-color:var(--ac)}
+.server-card.stopped{border-left-color:color-mix(in srgb,var(--red) 70%,transparent)}
+.server-card.crash_loop{border-left-color:#fbbf24}
+.server-card:hover{border-color:var(--ac-35);transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.server-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.server-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;color:var(--ink);letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-badge{padding:3px 10px;border-radius:7px;font-size:10px;font-weight:700;border:1px solid;letter-spacing:.5px;flex-shrink:0;text-transform:uppercase}
+.status-badge.running{border-color:var(--ac-60);color:var(--ac);background:var(--ac-10)}
+.status-badge.stopped{border-color:color-mix(in srgb,var(--red) 50%,transparent);color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.status-badge.crash_loop{border-color:#fbbf2488;color:#fbbf24;background:#fbbf2414}
+.server-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-faint);margin-bottom:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.action-btn{width:38px;height:36px;background:rgba(255,255,255,.03);border-radius:10px;font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .18s;font-family:inherit;border:1px solid;text-decoration:none}
+.action-btn:hover{transform:translateY(-1px);filter:brightness(1.2)}
+.empty{text-align:center;padding:70px 20px;color:var(--ink-faint)}
+.empty-icon{width:52px;height:52px;margin:0 auto 14px;opacity:.4}
+.empty-icon svg{width:100%;height:100%;stroke:var(--ink-dim)}
+.fab{bottom:calc(26px + env(safe-area-inset-bottom,0px));right:26px;position:fixed;width:58px;height:58px;border-radius:50%;
+  background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,white 20%));color:#06100a;border:none;
+  font-size:28px;font-weight:700;cursor:pointer;box-shadow:0 14px 34px -10px var(--ac-60);
+  display:flex;align-items:center;justify-content:center;z-index:50;transition:all .2s;font-family:inherit;line-height:0}
+.fab:hover{transform:scale(1.08) rotate(90deg)}
+.modal-bg{position:fixed;inset:0;background:rgba(3,4,8,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:linear-gradient(155deg,rgba(18,20,30,.9),rgba(10,12,20,.9));border:1px solid var(--ac-35);border-radius:20px;
+  padding:26px;width:100%;max-width:340px;box-shadow:0 30px 70px -20px rgba(0,0,0,.7);backdrop-filter:blur(20px);
+  animation:rise .3s cubic-bezier(.19,1,.22,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.3px;margin-bottom:20px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:10.5px;color:var(--ink-faint);display:block;margin-bottom:6px;letter-spacing:1.5px;font-weight:600;text-transform:uppercase}
+.form-input{width:100%;padding:11px 13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+  border-radius:11px;color:var(--ink);font-family:'Inter',sans-serif;font-size:13.5px;outline:none;transition:all .2s;font-weight:500}
+.form-input:focus{border-color:var(--ac-60);box-shadow:0 0 0 3px var(--ac-10)}
+select.form-input option{background:#12141e}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-btn{flex:1;padding:11px;border-radius:11px;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;cursor:pointer;
+  border:none;background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 55%,white 20%));color:#06100a}
+.modal-cancel{background:rgba(255,255,255,.06);color:var(--ink-dim);border:1px solid rgba(255,255,255,.1)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%) translateY(90px);
+  background:rgba(14,16,26,.9);border:1px solid var(--ac-60);border-radius:13px;padding:12px 20px;font-size:13px;color:var(--ink);
+  opacity:0;transition:all .35s cubic-bezier(.19,1,.22,1);z-index:200;box-shadow:0 14px 34px -10px rgba(0,0,0,.6);
+  backdrop-filter:blur(18px);font-weight:500;max-width:88vw}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.upload-input{display:none}
+</style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-dot"></span>
+            <span class="logo-name">{{ site_name }}</span>
+        </div>
+        <div class="header-stats">
+            <span><b id="statCpu">CPU --%</b></span>
+            <span><b id="statRam">RAM --%</b></span>
+            <span><b id="statDisk">DISK --%</b></span>
+        </div>
+        <div class="header-right">
+            <a href="/logout" class="btn btn-red">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="stats">
+            <div class="stat-card"><div class="stat-num ac">{{ running }}</div><div class="stat-label">Running</div></div>
+            <div class="stat-card"><div class="stat-num white">{{ total }}</div><div class="stat-label">Total</div></div>
+        </div>
+
+        <div class="section-label">Projects</div>
+
+        {% if servers %}
+            {% for name, cfg in servers.items() %}
+            <div class="server-card {{ cfg.status }}">
+                <div class="server-top">
+                    <span class="server-name">{{ name }}</span>
+                    <span class="status-badge {{ cfg.status }}">{{ cfg.status }}</span>
+                </div>
+                <div class="server-sub">{{ cfg.runtime }} · {{ cfg.main_file or 'main.py' }}</div>
+                <div class="actions">
+                    {% if cfg.status == 'running' %}
+                    <form action="/server/{{ name }}/stop" method="POST" style="display:inline">
+                        <button class="action-btn" style="border-color:color-mix(in srgb,var(--red) 45%,transparent);color:var(--red)" title="Stop">■</button>
+                    </form>
+                    {% else %}
+                    <form action="/server/{{ name }}/start" method="POST" style="display:inline">
+                        <button class="action-btn" style="border-color:var(--ac-35);color:var(--ac)" title="Start">▶</button>
+                    </form>
+                    {% endif %}
+                    <a href="/server/{{ name }}" class="action-btn" style="border-color:color-mix(in srgb,var(--blue) 45%,transparent);color:var(--blue)" title="View">⌕</a>
+                    <button class="action-btn upload-btn" style="border-color:var(--ac-35);color:var(--ac)" title="Upload Files" onclick="document.getElementById('upload-{{ name }}').click()">⇪</button>
+                    <input type="file" id="upload-{{ name }}" class="upload-input" accept=".zip,.py,.js,.ts,.html,.css,.json,.txt,.md,.sh" data-server="{{ name }}">
+                    <form action="/server/delete/{{ name }}" method="POST" style="display:inline" onsubmit="return confirm('Delete {{ name }}?')">
+                        <button class="action-btn" style="border-color:color-mix(in srgb,var(--red) 45%,transparent);color:var(--red)" title="Delete">⨯</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h5l2 2h11v9a2 2 0 0 1-2 2H3z"/><path d="M3 7V5a2 2 0 0 1 2-2h4l2 2"/></svg></div>
+                <div>No projects yet</div>
+                <div style="font-size:11px;color:var(--ink-faint);margin-top:8px">Tap + to create one</div>
+            </div>
+        {% endif %}
+    </main>
+
+    <button class="fab" onclick="document.getElementById('createModal').classList.add('show')">+</button>
+
+    <div id="createModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('show')">
+        <div class="modal">
+            <div class="modal-title">New Project</div>
+            <form action="/server/create" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Project Name</label>
+                    <input class="form-input" name="name" placeholder="my-bot" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Runtime</label>
+                    <select class="form-input" name="runtime">
+                        <option value="python">Python</option>
+                        <option value="node">Node.js</option>
+                        <option value="static">Static</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="modal-btn">Create</button>
+                    <button type="button" class="modal-btn modal-cancel" onclick="document.getElementById('createModal').classList.remove('show')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        document.querySelectorAll('.upload-input').forEach(input => {
+            input.addEventListener('change', async function(e) {
+                if(!this.files[0]) return;
+                const file = this.files[0];
+                const serverName = this.dataset.server;
+                const fd = new FormData();
+                fd.append('file', file);
+
+                const btn = this.parentElement.querySelector('.upload-btn');
+                const original = btn.textContent;
+                btn.textContent = '…';
+
+                try {
+                    const r = await fetch('/server/' + serverName + '/upload', { method: 'POST', body: fd });
+                    const d = await r.json();
+                    if(d.success) {
+                        toast('✓ Uploaded ' + d.files.length + ' file(s) to ' + serverName);
+                        setTimeout(() => location.reload(), 1300);
+                    } else {
+                        toast('✗ ' + d.error, '#ef4444');
+                    }
+                } catch(e) {
+                    toast('✗ Upload failed', '#ef4444');
+                }
+                btn.textContent = original;
+                this.value = '';
+            });
+        });
+
+        async function fetchStats(){
+            try{
+                const r=await fetch('/api/stats');
+                const d=await r.json();
+                document.getElementById('statCpu').textContent='CPU '+d.cpu.toFixed(1)+'%';
+                document.getElementById('statRam').textContent='RAM '+d.ram.toFixed(1)+'%';
+                document.getElementById('statDisk').textContent='DISK '+d.disk.toFixed(1)+'%';
+            }catch(e){}
+        }
+        fetchStats();
+        setInterval(fetchStats,5000);
+
+        function toast(msg,color){
+            const t=document.getElementById('toast');
+            t.textContent=msg;
+            t.style.borderColor=color||'var(--ac)';
+            t.style.color=color?color:'var(--ink)';
+            t.classList.add('show');
+            clearTimeout(t._h);
+            t._h=setTimeout(()=>t.classList.remove('show'),3000);
+        }
+    </script>
+</body>
+</html>
